@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Lean 4 Mathematical Model Formalization of Two-Strain Immune-Escape Coexistence and Hospital-Capacity-Saturation Bifurcations and Oscillations"
+message: "If you use this mathematical formalization or manuscript, please cite it as below."
+type: software
+authors:
+  - family-names: "Takeyama"
+    given-names: "Keito"
+repository-code: "https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-23"
+keywords:
+  - lean4
+  - formal-verification
+  - mathematical-epidemiology
+  - immune-escape
+  - multi-strain-competition
+  - hospital-capacity-saturation
+  - backward-bifurcation
+  - hopf-bifurcation

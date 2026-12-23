@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Two-Strain Immune-Escape Coexistence and Hospital-Capacity-Saturation Bifurcations and Oscillations: A Machine-Checked Lean 4 Formalization}
+\author{Keito Takeyama}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Emerging pathogen variants frequently invade immune populations via partial cross-immunity escape despite lower intrinsic transmissibility, while healthcare systems facing epidemic surges experience nonlinear recovery degradation due to hospital-bed saturation. We present a unified, algebraically self-contained mathematical epidemiology framework and standalone zero-import Lean~4.36.0 formalization (\texttt{ImmuneEscapeHospitalSaturation.lean}) over an arbitrary ordered field $K$, analyzing both mechanisms without transcendental or real-analysis axioms. First, for a two-strain SIRS system with asymmetric cross-immunity escape $(\sigma_{12}, \sigma_{21}) \in [0,1]^2$, we derive the exact invasion threshold $\sigma_{12}^{\mathrm{crit}} = (R_1 - R_2)/(\kappa_1 R_2 (R_1 - 1))$, the coinfection-exclusion floor even under $100\%$ immune escape, the exact product identity $R_{2|1} R_{1|2} = (1+\sigma_{12}\kappa_1(R_1-1))(1+\sigma_{21}\kappa_2(R_2-1)) \ge 1$ ruling out founder-effect mutual exclusion, and prove that an invading less-transmissible variant always enters protected coexistence rather than replacing the resident strain. Second, for a Holling Type II hospital-capacity-saturation SIRS model with effective recovery $g(I) = \gamma_0 + \gamma_h/(1 + b I)$, we derive the exact critical capacity threshold $b_{\mathrm{crit}} = (\mu+\gamma_0+\gamma_h)(\mu+\omega+\gamma_0+\gamma_h)/((\mu+\omega)\gamma_h)$, prove global elimination of all sub-threshold equilibria whenever $b \le b_{\mathrm{crit}}$, establish the exact Jacobian determinant identity $\det J(I^*) = \frac{I^*}{1+bI^*} P'_{\mathrm{hosp}}(I^*)$ proving that the lower backward-bifurcation branch is strictly a hyperbolic saddle, and prove a universal AM--GM no-Hopf oscillation theorem: whenever $\gamma_h \le 4(\mu+\omega)$, $\mathrm{tr}\,J(I^*) < 0$ strictly for all $b \ge 0, \beta > 0, I^* > 0$. Five exact-rational witnesses over \texttt{RatQ}—including an explicit unstable focus ($\mathrm{tr}\,J = 57/80 > 0, \det J = 89/640 > 0$) generating sustained periodic limit-cycle waves—are verified in Lean~4.36.0 and cross-checked by 10{,}000 randomized exact-rational Python trials.
+\end{abstract}
+
+\section{Introduction}
+Two structural phenomena govern modern infectious-disease dynamics beyond classical homogeneous SIR theory: (i) \emph{antigenic immune escape} in multi-strain competition~\cite{bremermann1989,andreasen1997}, where a newly emerging variant partially evades convalescent immunity from a resident strain; and (ii) \emph{hospital capacity saturation}~\cite{wang2004,shan2014}, where overwhelmed healthcare resources degrade per-capita recovery rates $g(I) = \gamma_0 + \gamma_h/(1 + bI)$ as prevalence surges, generating both sub-threshold backward bifurcation (catastrophic collapse hysteresis) and Hopf bifurcation into sustained periodic epidemic waves.
+
+In this work, we formalize the exact algebraic, bifurcation, and planar Jacobian stability theorems of both models over an arbitrary ordered field $K$ in standalone \texttt{Init}-only Lean~4.36.0, accompanied by reproducible vector phase diagrams, an RK4 nonlinear limit-cycle simulation, and 10{,}000 exact-rational verification trials.
+
+\section{Two-Strain Immune-Escape Competition}
+In a normalized SIRS population with turnover $\mu > 0$, waning $\omega \ge 0$, and strain-$i$ recovery $\gamma_i > 0$ ($\kappa_i := \gamma_i/(\mu+\omega+\gamma_i)$), the single-strain equilibrium for $R_1 > 1$ is $(S_1^*, I_1^*, R_1^*) = (1/R_1,\, (1-\kappa_1)(1-1/R_1),\, \kappa_1(1-1/R_1))$ (Lean: \texttt{resident\_equilibrium\_simplex\_conservation}). With relative susceptibility $\sigma_{12} \in [0,1]$ of strain-1 recovereds to variant 2, the invasion reproduction number is
+\[
+  R_{2|1} = R_2\left(\frac{1}{R_1} + \sigma_{12}\kappa_1\left(1 - \frac{1}{R_1}\right)\right) = \frac{R_2}{R_1}\big(1 + \sigma_{12}\kappa_1(R_1 - 1)\big).
+\]
+
+\begin{theorem}[Immune-Escape Invasion, Coexistence, and No Founder Exclusion; Lean: \texttt{immune\_escape\_invasion\_threshold\_iff}, \texttt{less\_transmissible\_variant\_coexists\_never\_replaces}, \texttt{mutual\_invasion\_product\_identity\_and\_no\_exclusion}]
+Let $\mu, \gamma_1, \gamma_2 > 0$, $\omega \ge 0$, $R_1, R_2 > 1$, and $\sigma_{12}, \sigma_{21} \ge 0$.
+\begin{enumerate}
+  \item For $1 < R_2 < R_1$, $R_{2|1} > 1 \iff \sigma_{12} > \sigma_{12}^{\mathrm{crit}} := \dfrac{R_1 - R_2}{\kappa_1 R_2 (R_1 - 1)}$. Moreover, $\sigma_{12}^{\mathrm{crit}} < 1 \iff R_2 > \dfrac{R_1}{1 + \kappa_1(R_1 - 1)}$.
+  \item Whenever $1 < R_2 < R_1$ and $\sigma_{12} > \sigma_{12}^{\mathrm{crit}}$, both $R_{2|1} > 1$ and $R_{1|2} > 1$ hold (protected coexistence; a less-transmissible variant never replaces the resident strain).
+  \item Identically, $R_{2|1} R_{1|2} = (1 + \sigma_{12}\kappa_1(R_1 - 1))(1 + \sigma_{21}\kappa_2(R_2 - 1)) \ge 1$; hence founder-effect mutual exclusion ($R_{2|1} < 1 \land R_{1|2} < 1$) is impossible.
+  \item Complete strain replacement ($R_{2|1} > 1 \land R_{1|2} < 1$) requires $R_2 > R_1$ and $\sigma_{21} < \sigma_{21}^{\mathrm{crit}}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Hospital-Capacity-Saturation SIRS Bifurcations and Oscillations}
+Consider the planar reduced SIRS system on $S = 1 - I - R$ with Holling Type II recovery $g(I) = \gamma_0 + \gamma_h/(1 + bI)$ ($\mu, \gamma_h > 0$, $\omega, \gamma_0, b \ge 0$, $\beta > 0$):
+\begin{align}
+  \frac{dI}{dt} &= \beta(1 - I - R) I - (\mu + g(I)) I, \\
+  \frac{dR}{dt} &= g(I) I - (\mu + \omega) R.
+\end{align}
+Let $R_0^{\mathrm{hosp}} := \beta/(\mu+\gamma_0+\gamma_h)$. Clearing denominators shows that any endemic equilibrium $I > 0$ satisfies $P_{\mathrm{hosp}}(I) := a_2 I^2 + a_1 I + a_0 = 0$ with $a_2 = \beta b(\mu+\omega+\gamma_0)$, $a_1 = (\mu+\omega)b(\mu+\gamma_0-\beta) + \beta(\mu+\omega+\gamma_0+\gamma_h)$, and $a_0 = (\mu+\omega)(\mu+\gamma_0+\gamma_h-\beta)$.
+
+\begin{theorem}[Global Forward Capacity Threshold and Backward Bifurcation; Lean: \texttt{hospital\_global\_forward\_no\_subthreshold\_eq}, \texttt{hospital\_backward\_bifurcation\_threshold\_root}]
+Define $b_{\mathrm{crit}} := \dfrac{(\mu+\gamma_0+\gamma_h)(\mu+\omega+\gamma_0+\gamma_h)}{(\mu+\omega)\gamma_h}$. At $R_0^{\mathrm{hosp}} = 1$, $a_1 = (\mu+\omega)\gamma_h(b_{\mathrm{crit}} - b)$.
+\begin{enumerate}
+  \item If $R_0^{\mathrm{hosp}} \le 1$ and $b \le b_{\mathrm{crit}}$, then $P_{\mathrm{hosp}}(I) > 0$ for every $I > 0$ (globally no sub-threshold endemic equilibria).
+  \item If $R_0^{\mathrm{hosp}} = 1$ and $b > b_{\mathrm{crit}}$, then $I_1 = -a_1/a_2 \in (0,1)$ is an exact endemic equilibrium, and sub-threshold bistability ($0 < I_- < I_+ < 1$) occurs for $R_0^{\mathrm{hosp}} < 1$ with $a_1^2 > 4 a_2 a_0$.
+\end{enumerate}
+\end{theorem}
+
+At any endemic equilibrium $I^* > 0$, the exact planar Jacobian entries are $J_{11} = I^*(b\gamma_h/(1+bI^*)^2 - \beta)$, $J_{12} = -\beta I^*$, $J_{21} = \gamma_0 + \gamma_h/(1+bI^*)^2$, and $J_{22} = -(\mu+\omega)$.
+
+\begin{theorem}[Exact Jacobian Determinant Identity, Saddle Collapse, and Universal No-Hopf Criterion; Lean: \texttt{hospital\_jacobian\_det\_eq\_poly\_deriv}, \texttt{hospital\_lower\_branch\_hyperbolic\_saddle}, \texttt{universal\_no\_hopf\_oscillation\_criterion}]
+\begin{enumerate}
+  \item At every endemic equilibrium $P_{\mathrm{hosp}}(I^*) = 0$ with $1 + bI^* \ne 0$,
+  \[
+    \det J(I^*) = \frac{I^*}{1 + b I^*}\big(2 a_2 I^* + a_1\big).
+  \]
+  Consequently, when two sub-threshold roots $0 < I_- < I_+$ coexist ($a_2 > 0$), $\det J(I_-) < 0$ (hyperbolic saddle) and $\det J(I_+) > 0$; for $R_0^{\mathrm{hosp}} > 1$, the unique endemic equilibrium satisfies $\det J(I^*) > 0$.
+  \item By AM--GM, $I^* b\gamma_h/(1+bI^*)^2 \le \gamma_h/4$ (equality iff $bI^* = 1$). Therefore, whenever $\gamma_h \le 4(\mu+\omega)$, $\mathrm{tr}\,J(I^*) < 0$ strictly for \emph{all} $b \ge 0$, $\beta > 0$, and $I^* > 0$ (Hopf bifurcation is algebraically impossible). Conversely, $\mathrm{tr}\,J(I^*) \ge 0$ requires $\gamma_h > 4(\mu+\omega)$ and $\gamma_h \ge 4(\mu+\omega+\beta I^*)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Exact-Rational Witnesses and Scope}
+All 20 domain theorems and 5 exact-rational witnesses over \texttt{RatQ} are machine-checked in \texttt{ImmuneEscapeHospitalSaturation.lean} (standard axioms only) and cross-checked by 10{,}000 randomized \texttt{Fraction} trials in \texttt{verify\_all.py}. Figures~1--3 (\texttt{scripts/generate\_figures.py}) display the two-strain phase diagram, the hospital-saturation bifurcation diagram, and the RK4 nonlinear periodic limit cycle at Witness~4 ($\mu=\omega=1/20, \gamma_0=1/5, \gamma_h=4, b=30, \beta=25/4, I^*=1/50$, $\mathrm{tr}\,J = 57/80 > 0, \det J = 89/640 > 0$).
+
+\paragraph{Scope and Limitations.}
+This manuscript formalizes exact algebraic, bifurcation, and planar Jacobian stability theorems for idealized deterministic SIRS models over arbitrary ordered fields. It does \emph{not} claim to resolve empirical public-health, clinical, or healthcare-capacity planning outcomes in real-world populations.
+
+\begin{thebibliography}{9}
+\bibitem{bremermann1989} H.~J.~Bremermann and H.~R.~Thieme, ``A competitive exclusion principle for pathogen virulence,'' \emph{J. Math. Biol.}, vol.~27, pp.~179--190, 1989. \texttt{doi:10.1007/BF00276956}.
+\bibitem{andreasen1997} V.~Andreasen, J.~Lin, and S.~A.~Levin, ``The dynamics of cocirculating influenza strains conferring partial cross-immunity,'' \emph{J. Math. Biol.}, vol.~35, pp.~825--842, 1997. \texttt{doi:10.1007/s002850050091}.
+\bibitem{wang2004} W.~Wang and S.~Ruan, ``Bifurcations in an epidemic model with constant removal rate of the infectives,'' \emph{J. Math. Anal. Appl.}, vol.~291, pp.~775--793, 2004; and \emph{Math. Biosci.}, vol.~190, pp.~97--112, 2004. \texttt{doi:10.1016/j.mbs.2004.04.006}.
+\bibitem{shan2014} C.~Shan and H.~Zhu, ``Bifurcations and complex dynamics of an SIR model with the impact of the number of hospital beds,'' \emph{J. Differential Equations}, vol.~257, pp.~1662--1688, 2014. \texttt{doi:10.1016/j.jde.2014.07.012}.
+\end{thebibliography}
+
+\end{document}

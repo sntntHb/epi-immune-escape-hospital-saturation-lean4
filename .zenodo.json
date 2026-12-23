@@ -1,0 +1,49 @@
+{
+  "title": "Lean 4 Mathematical Model Formalization of Two-Strain Immune-Escape Coexistence and Hospital-Capacity-Saturation Bifurcations and Oscillations",
+  "upload_type": "software",
+  "description": "<p>This repository provides a standalone, machine-checked <strong>Lean 4</strong> (<code>v4.36.0</code>, <code>Init</code>-only, zero external imports) mathematical epidemiology model formalization and publication-ready manuscript analyzing two coupled mechanisms: (i) two-strain competitive exclusion and asymmetric immune-escape coexistence (Bremermann &amp; Thieme 1989; Andreasen, Lin &amp; Levin 1997) and (ii) Holling Type II hospital-capacity-saturation backward bifurcation, saddle collapse, and Hopf limit-cycle oscillations (Wang &amp; Ruan 2004; Shan &amp; Zhu 2014). It formalizes exact algebraic, bifurcation, and planar Jacobian stability theorems of idealized deterministic SIRS models over arbitrary ordered fields and does not claim to resolve empirical public-health or clinical questions.</p><p>Over an arbitrary ordered field <code>K</code> without transcendental or real-analysis axioms, 19 custom epidemiologic definitions and 20 domain theorems are formally proved: (1) exact immune-escape invasion threshold <code>sigma_12^crit = (R1 - R2)/(kappa_1 R2 (R1 - 1))</code>, coinfection-exclusion floor at 100% escape, protected coexistence of less-transmissible variants (<code>less_transmissible_variant_coexists_never_replaces</code>), exact product identity <code>R_{2|1} * R_{1|2} &gt;= 1</code> ruling out founder-effect mutual exclusion, and asymmetric strain replacement; (2) exact hospital-saturation quadratic equilibrium and critical capacity threshold <code>b_crit = (mu+g0+gh)(mu+omega+g0+gh)/((mu+omega)*gh)</code> with global elimination of all sub-threshold equilibria whenever <code>b &lt;= b_crit</code> (<code>hospital_global_forward_no_subthreshold_eq</code>); and (3) the exact planar Jacobian determinant identity <code>det J(I*) = (I*/(1+bI*)) * P'(I*)</code> proving the lower backward-bifurcation branch is strictly a hyperbolic saddle, together with the universal AM-GM no-Hopf oscillation theorem (<code>universal_no_hopf_oscillation_criterion</code>: <code>gh &lt;= 4*(mu+omega) =&gt; tr J &lt; 0</code> for all <code>b &gt;= 0, beta &gt; 0, I &gt; 0</code>). Five concrete exact-rational witnesses over <code>RatQ</code> verify protected coexistence (<code>R_{2|1} = 19/15</code>, <code>R_{1|2} = 3/2</code>), asymmetric replacement, sub-threshold hospital saddle collapse (<code>R_0^hosp = 12/17</code>, <code>I_- = 1/15</code>, <code>I_+ = 5/28</code>), and an explicit Hopf unstable focus (<code>tr J = 57/80 &gt; 0</code>, <code>det J = 89/640 &gt; 0</code>) driving periodic epidemic waves.</p><p>All proofs (release <code>v1.0.0</code>) compile cleanly in Lean 4.36.0 with zero errors, zero warnings, zero <code>sorry</code>/<code>admit</code>/custom axioms (standard Lean axioms <code>[propext, Classical.choice, Quot.sound]</code> only), and are cross-checked by an independent 10,000-trial exact-rational Python suite (<code>verify_all.py</code>) and GitHub Actions CI. Includes a full LaTeX manuscript (<code>paper/manuscript.tex</code>), compiled academic PDF (<code>paper/manuscript.pdf</code>), Markdown companion (<code>paper/PAPER.md</code>), and 3 reproducible vector SVG figures (<code>scripts/generate_figures.py</code>). Source repository: https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4.</p>",
+  "creators": [
+    {
+      "name": "Takeyama, Keito"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "Lean 4",
+    "Formal Verification",
+    "Mathematical Epidemiology",
+    "Immune Escape",
+    "Multi-Strain Competition",
+    "Hospital Capacity Saturation",
+    "Backward Bifurcation",
+    "Hopf Bifurcation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4/tree/v1.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1007/BF00276956",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1007/s002850050091",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.mbs.2004.04.006",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.jde.2014.07.012",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}
