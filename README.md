@@ -1,6 +1,6 @@
 # Lean 4 Mathematical Model Formalization of Two-Strain Immune-Escape Coexistence and Hospital-Capacity-Saturation Bifurcations and Oscillations
 
-[![Verify Lean 4](https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4/actions/workflows/verify-lean4.yml/badge.svg)](https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4/actions/workflows/verify-lean4.yml)
+[![Verify Lean 4](https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4/actions/workflows/verify-lean4.yml/badge.svg)](https://github.com/sntntHb/epi-immune-escape-hospital-saturation-lean4/actions/workflows/verify-lean4.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25560336.svg)](https://doi.org/10.5281/zenodo.25560336)
 
 A standalone, zero-import **Lean 4.36.0** (`Init`-only) mathematical epidemiology model formalization and publication-ready manuscript ([**Compiled PDF**](paper/manuscript.pdf), [`paper/manuscript.tex`](paper/manuscript.tex), [`paper/PAPER.md`](paper/PAPER.md), [`scripts/generate_figures.py`](scripts/generate_figures.py)) analyzing:
 
@@ -33,3 +33,7 @@ python3 scripts/generate_figures.py
 ## Scope & Limitations
 
 This repository provides a **machine-checked mathematical model formalization** of exact algebraic, equilibrium, bifurcation, and planar Jacobian stability theorems for idealized deterministic SIRS models over arbitrary ordered fields. It does **not** claim to resolve empirical public-health, clinical, or healthcare-capacity planning questions in real-world populations.
+
+## Citation & Permanent Archive
+- **Zenodo Version DOI (`v1.0.0`):** [`10.5281/zenodo.25560336`](https://doi.org/10.5281/zenodo.25560336)
+- **Zenodo Concept DOI (all versions):** [`10.5281/zenodo.25560335`](https://doi.org/10.5281/zenodo.25560335)
